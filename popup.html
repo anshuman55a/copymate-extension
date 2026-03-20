@@ -11,25 +11,44 @@
     <!-- Header -->
     <header class="header">
       <div class="header-left">
-        <h1 class="logo">📋 CopyMate</h1>
-        <span class="item-count" id="itemCount">0 items</span>
+        <div class="logo-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="url(#logoGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <defs>
+              <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#00d2ff"/>
+                <stop offset="100%" stop-color="#7b68ee"/>
+              </linearGradient>
+            </defs>
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+          </svg>
+        </div>
+        <h1 class="logo">CopyMate</h1>
+        <span class="item-count" id="itemCount">0</span>
       </div>
       <div class="header-actions">
         <button class="icon-btn" id="clearBtn" title="Clear all (keeps pinned)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
         </button>
       </div>
     </header>
 
-    <!-- Filter bar -->
-    <div class="filter-bar">
+    <!-- Search & Filter -->
+    <div class="toolbar">
       <div class="search-wrap">
         <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="searchInput" class="search-input" placeholder="Search clipboard..." autocomplete="off">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search clips..." autocomplete="off" spellcheck="false">
+        <kbd class="search-kbd">Alt+C</kbd>
       </div>
-      <div class="view-toggle">
-        <button class="view-btn active" data-filter="all" id="filterAll">All</button>
-        <button class="view-btn" data-filter="pinned" id="filterPinned">📌 Pinned</button>
+      <div class="filter-pills">
+        <button class="pill active" data-filter="all" id="filterAll">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          All
+        </button>
+        <button class="pill" data-filter="pinned" id="filterPinned">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M16 2l-4 4-6-2-2 2 5 5-4 4v2h2l4-4 5 5 2-2-2-6 4-4z"/></svg>
+          Pinned
+        </button>
       </div>
     </div>
 
@@ -37,7 +56,10 @@
     <div class="clip-list" id="clipList"></div>
 
     <!-- Toast -->
-    <div class="toast hidden" id="toast">Copied!</div>
+    <div class="toast hidden" id="toast">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      <span id="toastText">Copied!</span>
+    </div>
   </div>
 
   <script src="popup.js"></script>

@@ -1,4 +1,4 @@
-// CopyMate — Popup Script
+// CopyMate — Popup Script (Redesigned)
 
 document.addEventListener('DOMContentLoaded', init);
 
@@ -16,13 +16,13 @@ async function init() {
 
 async function refreshList() {
   allItems = await chrome.runtime.sendMessage({ action: 'getHistory' });
-  document.getElementById('itemCount').textContent = `${allItems.length} item${allItems.length !== 1 ? 's' : ''}`;
+  document.getElementById('itemCount').textContent = allItems.length;
   renderList();
 }
 
 function setFilter(filter) {
   currentFilter = filter;
-  document.querySelectorAll('.view-btn').forEach((btn) => {
+  document.querySelectorAll('.pill').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.filter === filter);
   });
   renderList();
@@ -35,12 +35,10 @@ function renderList() {
 
   let filtered = allItems;
 
-  // Filter
   if (currentFilter === 'pinned') {
     filtered = filtered.filter((item) => item.pinned);
   }
 
-  // Search
   if (query) {
     filtered = filtered.filter(
       (item) =>
@@ -50,11 +48,12 @@ function renderList() {
   }
 
   if (filtered.length === 0) {
-    const emptyMsg = currentFilter === 'pinned' ? 'No pinned items yet.\nPin items by hovering and clicking 📌' : 'No clipboard items yet.\nCopy some text on any page!';
+    const isPinned = currentFilter === 'pinned';
     container.innerHTML = `
       <div class="empty-state">
-        <div class="empty-state-icon">${currentFilter === 'pinned' ? '📌' : '📋'}</div>
-        <div class="empty-state-text">${emptyMsg}</div>
+        <div class="empty-icon-wrap">${isPinned ? '📌' : '📋'}</div>
+        <div class="empty-title">${isPinned ? 'No pinned clips' : 'No clips yet'}</div>
+        <div class="empty-text">${isPinned ? 'Pin items to keep them safe from clearing' : 'Copy text on any page and it\'ll appear here'}</div>
       </div>
     `;
     return;
@@ -75,24 +74,39 @@ function createClipItem(item) {
   el.className = `clip-item${item.pinned ? ' pinned' : ''}`;
 
   const timeAgo = getTimeAgo(item.copiedAt);
-  const preview = item.text.length > 200 ? item.text.slice(0, 200) + '...' : item.text;
+  const preview = item.text.length > 200 ? item.text.slice(0, 200) + '…' : item.text;
+  const charCount = item.text.length >= 1000 ? `${(item.text.length / 1000).toFixed(1)}k` : item.text.length;
 
   el.innerHTML = `
-    <div class="clip-text">${escapeHtml(preview)}</div>
-    <div class="clip-meta">
-      <span class="clip-source">🌐 ${escapeHtml(item.source)}</span>
-      <span class="clip-time">${timeAgo}</span>
+    <div class="pin-indicator"></div>
+    <div class="clip-content">
+      <div class="clip-text">${escapeHtml(preview)}</div>
+    </div>
+    <div class="clip-footer">
+      <div class="clip-meta">
+        <span class="clip-source">🌐 ${escapeHtml(item.source)}</span>
+        <span class="clip-source-dot"></span>
+        <span class="clip-time">${timeAgo}</span>
+      </div>
+      <span class="clip-chars">${charCount} chars</span>
     </div>
     <div class="clip-actions">
+      <button class="clip-action-btn copy-btn" title="Copy">📄</button>
       <button class="clip-action-btn pin-btn" title="${item.pinned ? 'Unpin' : 'Pin'}">${item.pinned ? '📌' : '📍'}</button>
       <button class="clip-action-btn delete" title="Delete">✕</button>
     </div>
   `;
 
-  // Click to copy
+  // Click anywhere to copy
   el.addEventListener('click', (e) => {
     if (e.target.closest('.clip-action-btn')) return;
-    copyToClipboard(item.text);
+    copyToClipboard(item.text, el);
+  });
+
+  // Explicit copy button
+  el.querySelector('.copy-btn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    copyToClipboard(item.text, el);
   });
 
   // Pin/Unpin
@@ -106,15 +120,14 @@ function createClipItem(item) {
     await refreshList();
   });
 
-  // Delete
+  // Delete with animation
   el.querySelector('.delete').addEventListener('click', async (e) => {
     e.stopPropagation();
-    el.style.transform = 'translateX(100%)';
-    el.style.opacity = '0';
+    el.classList.add('deleting');
     setTimeout(async () => {
       await chrome.runtime.sendMessage({ action: 'deleteItem', id: item.id });
       await refreshList();
-    }, 200);
+    }, 280);
   });
 
   return el;
@@ -124,29 +137,33 @@ async function clearHistory() {
   if (allItems.length === 0) return;
   await chrome.runtime.sendMessage({ action: 'clearHistory' });
   await refreshList();
-  showToast('History cleared (pinned items kept)');
+  showToast('Cleared! Pinned clips kept.');
 }
 
-function copyToClipboard(text) {
+function copyToClipboard(text, cardEl) {
   navigator.clipboard.writeText(text).then(() => {
-    showToast('Copied!');
+    if (cardEl) {
+      cardEl.classList.add('copied');
+      setTimeout(() => cardEl.classList.remove('copied'), 500);
+    }
+    showToast('Copied to clipboard!');
   }).catch(() => {
-    // Fallback
     const textarea = document.createElement('textarea');
     textarea.value = text;
     document.body.appendChild(textarea);
     textarea.select();
     document.execCommand('copy');
     document.body.removeChild(textarea);
-    showToast('Copied!');
+    showToast('Copied to clipboard!');
   });
 }
 
 function showToast(message) {
   const toast = document.getElementById('toast');
-  toast.textContent = message;
+  document.getElementById('toastText').textContent = message;
   toast.classList.remove('hidden');
-  setTimeout(() => toast.classList.add('hidden'), 1500);
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => toast.classList.add('hidden'), 2000);
 }
 
 function getTimeAgo(timestamp) {
@@ -157,7 +174,8 @@ function getTimeAgo(timestamp) {
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `${hours}h ago`;
   const days = Math.floor(hours / 24);
-  return `${days}d ago`;
+  if (days < 7) return `${days}d ago`;
+  return new Date(timestamp).toLocaleDateString('en', { month: 'short', day: 'numeric' });
 }
 
 function escapeHtml(str) {
