@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CopyMate</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <h1 class="logo">📋 CopyMate</h1>
+        <span class="item-count" id="itemCount">0 items</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="clearBtn" title="Clear all (keeps pinned)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <div class="search-wrap">
+        <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search clipboard..." autocomplete="off">
+      </div>
+      <div class="view-toggle">
+        <button class="view-btn active" data-filter="all" id="filterAll">All</button>
+        <button class="view-btn" data-filter="pinned" id="filterPinned">📌 Pinned</button>
+      </div>
+    </div>
+
+    <!-- Clipboard List -->
+    <div class="clip-list" id="clipList"></div>
+
+    <!-- Toast -->
+    <div class="toast hidden" id="toast">Copied!</div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
